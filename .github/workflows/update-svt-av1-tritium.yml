@@ -1,9 +1,9 @@
-name: Update SVT-AV1-HDR
+name: Update SVT-AV1-Tritium
 
 on:
   schedule:
     # A few hours before the nightly build, so the pin is fresh when it runs.
-    - cron: '0 3 * * *'
+    - cron: '17 1 * * *'
   workflow_dispatch:
     inputs:
       ref:
@@ -21,7 +21,7 @@ on:
         default: true
 
 concurrency:
-  group: update-svt-av1-hdr
+  group: update-svt-av1-tritium
   cancel-in-progress: false
 
 permissions:
@@ -30,9 +30,9 @@ permissions:
 
 env:
   # Branch, tag, or commit to follow. "main" tracks upstream HEAD, the same
-  # policy Uranite/HandBrake-SVT-AV1-HDR uses. Set to a tag such as "v4.3.0"
+  # policy Uranite/HandBrake-SVT-AV1-Tritium uses. Set to a tag such as "v4.3.0"
   # to pin releases instead.
-  SVT_AV1_HDR_REF: "main"
+  SVT_AV1_TRITIUM_REF: "main"
 
 jobs:
   update:
@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Repo Check
-        if: ${{ github.event_name == 'schedule' && github.repository != 'QuickFatHedgehog/FFmpeg-Builds-SVT-AV1-HDR' }}
+        if: ${{ github.event_name == 'schedule' && github.repository != 'pickae/FFmpeg-Builds-SVT-AV1-Tritium' }}
         run: |
           echo "Scheduled updates are disabled on forks. Run this workflow manually instead."
           exit 1
@@ -53,7 +53,7 @@ jobs:
         env:
           UPSTREAM_REF: ${{ inputs.ref }}
         run: |
-          ref="${UPSTREAM_REF:-$SVT_AV1_HDR_REF}"
+          ref="${UPSTREAM_REF:-$SVT_AV1_TRITIUM_REF}"
           args=()
           [[ -n "$ref" ]] && args+=(--ref "$ref")
           bash util/update_svtav1.sh "${args[@]}"
@@ -74,9 +74,9 @@ jobs:
           set -euo pipefail
           sudo apt-get update
           sudo apt-get install -y cmake nasm
-          git clone --filter=blob:none --no-checkout "$REPO" /tmp/svt-av1-hdr
-          git -C /tmp/svt-av1-hdr checkout --detach "$COMMIT"
-          cmake -S /tmp/svt-av1-hdr -B /tmp/svt-build \
+          git clone --filter=blob:none --no-checkout "$REPO" /tmp/svt-av1-tritium
+          git -C /tmp/svt-av1-tritium checkout --detach "$COMMIT"
+          cmake -S /tmp/svt-av1-tritium -B /tmp/svt-build \
             -DCMAKE_BUILD_TYPE=Release \
             -DBUILD_SHARED_LIBS=OFF \
             -DBUILD_TESTING=OFF \
@@ -90,7 +90,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add scripts.d/50-svtav1.sh
-          git commit -m "SVT-AV1-HDR ${{ steps.update.outputs.version }}"
+          git commit -m "SVT-AV1-Tritium ${{ steps.update.outputs.version }}"
           git push
 
       # Pushes made with GITHUB_TOKEN do not start workflow runs, so start the
